@@ -1,0 +1,5 @@
+# Bundle patch: nạp lib/index.js thành một row trong profile.
+# Row id = settings namespace mà card cấu hình đọc/ghi.
+- insert:
+    - id: turn-inject
+      name: dsh-turn-inject
