@@ -15,8 +15,8 @@ assert.equal(run(2, 'TURN', '').length, 1, 'step 2 mà không có step text → 
 
 const injected = run(1, 'TURN', '')[1];
 assert.equal(injected.role, 'user');
-assert.equal(injected.source.kind, 'plugin');
-assert.equal(injected.source.plugin, 'turn-inject');
+assert.equal(injected.source.kind, 'plugin:turn-inject', 'v4: kind thuộc về producer, không phải wrapper { kind: plugin }');
+assert.equal(injected.source.plugin, undefined);
 assert.deepEqual(injected.source.sections, [{ name: 'turn', text: 'TURN' }]);
 assert.notEqual(run(1, 'A', '')[1].id, run(1, 'A', '')[1].id, 'mỗi message có id riêng');
 

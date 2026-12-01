@@ -33,7 +33,7 @@ Hook duy nhất: `agent/pre-step` (waterfall, chạy trước mỗi lượt gọ
 
 Giá trị được trim; rỗng hoặc toàn khoảng trắng = tắt (field bị `unset`, không ghi gì vào history). Sửa xong bấm **Lưu**: áp dụng ngay cho lượt gọi kế tiếp, không cần restart.
 
-Mỗi lần chèn là một `user/message` thật trong transcript, mang `source.kind = 'plugin'`, `source.plugin = 'turn-inject'` — nên nhìn lại được nhưng vẫn phân biệt với tin nhắn của bạn.
+Mỗi lần chèn là một `user/message` thật trong transcript, mang `source.kind = 'plugin:turn-inject'` (Session format v4 không nhận wrapper `{ kind: 'plugin', plugin }`) — nên nhìn lại được nhưng vẫn phân biệt với tin nhắn của bạn.
 
 ## Cấu hình tay (không cần UI)
 
