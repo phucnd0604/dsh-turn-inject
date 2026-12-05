@@ -44,7 +44,7 @@ Mỗi lần chèn là một `user/message` thật trong transcript, mang `source
   config:
     turnText: "Nhắc: trả lời tiếng Việt."
     stepText: "Nhắc: chưa xong thì gọi tool, đừng kết luận."
-    stepInterval: 3
+    stepInterval: "3"
 ```
 
 ## Giới hạn
