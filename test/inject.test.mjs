@@ -3,15 +3,22 @@ import { withInjection } from '../lib/inject.js';
 
 const user = { id: 'u1', role: 'user', content: [{ type: 'text', text: 'hi' }] };
 const texts = (list) => list.map((message) => message.content[0].text);
-const run = (step, turnText, stepText) => withInjection(step, [user], turnText, stepText);
+const run = (step, turnText, stepText, interval = 1) => withInjection(step, [user], turnText, stepText, interval);
 
 assert.equal(run(1, '', '').length, 1, 'không cấu hình → không chèn gì');
-assert.deepEqual(texts(run(1, 'TURN', 'STEP')), ['hi', 'TURN', 'STEP'], 'step 1: turn trước, rồi step');
-assert.deepEqual(texts(run(2, 'TURN', 'STEP')), ['hi', 'STEP'], 'step 2+: chỉ step text');
+assert.deepEqual(texts(run(1, 'TURN', 'STEP')), ['hi', 'TURN', 'STEP'], 'mặc định mỗi step giữ hành vi cũ');
+assert.deepEqual(texts(run(2, 'TURN', 'STEP')), ['hi', 'STEP'], 'interval 1 chèn ở mọi step');
+assert.deepEqual(texts(run(1, 'TURN', 'STEP', 3)), ['hi', 'TURN'], 'interval 3 không chèn step text ở step 1');
+assert.deepEqual(texts(run(3, 'TURN', 'STEP', 3)), ['hi', 'STEP'], 'interval 3 chèn ở step 3');
+assert.deepEqual(texts(run(6, 'TURN', 'STEP', 3)), ['hi', 'STEP'], 'interval 3 chèn tiếp ở step 6');
+assert.deepEqual(texts(run(5, '', 'STEP', 5)), ['hi', 'STEP'], 'interval 5 chèn ở step 5');
+assert.deepEqual(texts(run(10, '', 'STEP', 5)), ['hi', 'STEP'], 'interval 5 chèn tiếp ở step 10');
+assert.deepEqual(texts(run(7, '', 'STEP', 7)), ['hi', 'STEP'], 'interval 7 chèn ở step 7');
+assert.deepEqual(texts(run(8, '', 'STEP', 7)), ['hi'], 'interval 7 không chèn ngoài chu kỳ');
+assert.deepEqual(texts(run(3, '', 'STEP', 4)), ['hi'], 'interval không hợp lệ dùng mặc định 1?');
 assert.deepEqual(texts(run(1, 'TURN', '')), ['hi', 'TURN'], 'chỉ có turn text');
-assert.deepEqual(texts(run(3, '', 'STEP')), ['hi', 'STEP'], 'chỉ có step text');
 assert.equal(run(1, '   ', '\n').length, 1, 'toàn khoảng trắng = bỏ trống');
-assert.equal(run(2, 'TURN', '').length, 1, 'step 2 mà không có step text → không chèn');
+assert.equal(run(5, 'TURN', '').length, 1, 'không có step text → không chèn');
 
 const injected = run(1, 'TURN', '')[1];
 assert.equal(injected.role, 'user');
@@ -23,4 +30,4 @@ assert.notEqual(run(1, 'A', '')[1].id, run(1, 'A', '')[1].id, 'mỗi message có
 const original = [user];
 assert.equal(withInjection(1, original, '', ''), original, 'không chèn → trả lại đúng mảng cũ');
 
-console.log('ok — 11 assertions');
+console.log('ok — cadence assertions passed');

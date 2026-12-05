@@ -1,6 +1,6 @@
 # dsh-turn-inject
 
-Plugin DeepSeek Harness: chèn context vào trước mỗi turn và trước mỗi lượt gọi model (step), có UI cấu hình trong **Plugins**. Bỏ trống = không chèn gì.
+Plugin DeepSeek Harness: chèn context trước mỗi turn và theo chu kỳ step, có UI cấu hình trong **Plugins**. Bỏ trống nội dung = không chèn phần tương ứng.
 
 ## Cài đặt
 
@@ -29,11 +29,11 @@ Hook duy nhất: `agent/pre-step` (waterfall, chạy trước mỗi lượt gọ
 | Ô cấu hình | Chèn khi nào |
 |---|---|
 | `turnText` — Inject trước mỗi turn | step 1 của mỗi turn |
-| `stepText` — Inject trước mỗi step | mọi step, kể cả step 1 (sau `turnText`) |
+| `stepText` — Inject theo chu kỳ | Theo số step chọn trong UI: 1, 3, 5 hoặc 7. Ví dụ chọn 3 thì chèn tại step 3, 6, 9, … |
 
-Giá trị được trim; rỗng hoặc toàn khoảng trắng = tắt (field bị `unset`, không ghi gì vào history). Sửa xong bấm **Lưu**: áp dụng ngay cho lượt gọi kế tiếp, không cần restart.
+Mặc định chu kỳ là 1 để giữ hành vi cũ (chèn mỗi step). Giá trị text được trim; rỗng hoặc toàn khoảng trắng = tắt (field bị `unset`, không ghi gì vào history). Chọn chu kỳ và bấm **Lưu** để áp dụng cho lần gọi model kế tiếp; không cần khởi động lại.
 
-Mỗi lần chèn là một `user/message` thật trong transcript, mang `source.kind = 'plugin:turn-inject'` (Session format v4 không nhận wrapper `{ kind: 'plugin', plugin }`) — nên nhìn lại được nhưng vẫn phân biệt với tin nhắn của bạn.
+Mỗi lần chèn là một `user/message` thật trong transcript, mang `source.kind = 'plugin:turn-inject'` (Session format v4 không nhận wrapper `{ kind: 'plugin', plugin }`).
 
 ## Cấu hình tay (không cần UI)
 
@@ -44,11 +44,12 @@ Mỗi lần chèn là một `user/message` thật trong transcript, mang `source
   config:
     turnText: "Nhắc: trả lời tiếng Việt."
     stepText: "Nhắc: chưa xong thì gọi tool, đừng kết luận."
+    stepInterval: 3
 ```
 
 ## Giới hạn
 
-- Mỗi step chèn thêm một message vào history → context phình theo số step. Step text nên ngắn.
+- Mỗi lần inject thêm một message vào history; giảm tần suất bằng cách chọn chu kỳ lớn hơn.
 - Áp dụng cho **mọi agent**, kể cả subagent.
 - Chỉ chèn khi downstream cho step đi tiếp (`kind: 'enter'`) và turn chưa bị abort.
 
@@ -58,4 +59,4 @@ Mỗi lần chèn là một `user/message` thật trong transcript, mang `source
 node test/inject.test.mjs
 ```
 
-Cài bản local đang sửa: copy thư mục này vào `<profile>/local-plugins/dsh-turn-inject` rồi `dsh plugin --profile <profile> add link:<đường dẫn tuyệt đối>` — plugin **phải** nằm trong cây profile, đặt ngoài thì `@deepseek-ai/schemastery` của host không resolve được.
+Cài bản local đang sửa: copy thư mục này vào `<profile>/local-plugins/dsh-turn-inject` rồi `dsh plugin --profile <profile> add link:<đường dẫn tuyệt đối>` — plugin phát triển local được ưu tiên hơn bundle cùng tên.
